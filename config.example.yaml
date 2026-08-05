@@ -1,0 +1,51 @@
+# Copy to config.yaml (or point WEBHOOK2RABBITMQ_CONFIG_FILE at a file of your own)
+# and adjust for your deployment.
+
+app:
+  # Default CloudEvents "source" URI, used for any route that doesn't set its own.
+  source: "urn:webhook2rabbitmq"
+  environment: "development"
+  instance_id: "webhook2rabbitmq-local"
+  # Extra CloudEvents extension attributes stamped on every event, regardless
+  # of route. Keys are lowercased and non-alphanumeric characters stripped
+  # (CloudEvents extension names may only contain [a-z0-9]).
+  extra:
+    team: "platform"
+
+rabbitmq:
+  url: "amqp://guest:guest@localhost:5672/"
+  exchange: "webhooks"
+  exchange_type: "topic"
+  durable: true
+  connect_retry_interval_seconds: 5
+  publish_timeout_seconds: 5
+
+storage:
+  data_dir: "./data"
+  flush_interval_seconds: 10
+  flush_batch_size: 100
+
+routes:
+  - name: github
+    path: /webhooks/github
+    type: com.github.webhook
+    routing_key: webhook.github
+    metadata:
+      upstream: github
+      api_version: "2022-11-28"
+    secret_header: X-Hub-Signature-256
+    secret_value: "replace-me"
+
+  - name: stripe
+    path: /webhooks/stripe
+    type: com.stripe.webhook
+    routing_key: webhook.stripe
+    subject: billing-events
+    metadata:
+      upstream: stripe
+
+  - name: generic
+    path: /webhooks/generic
+    type: com.webhook2rabbitmq.generic
+    routing_key: webhook.generic
+    metadata: {}

@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# webhook2rabbitmq
+config.yaml
+data/*
+!data/.gitkeep
